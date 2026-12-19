@@ -1,0 +1,29 @@
+class Solution {
+public:
+    int minCost(vector<int>& nums, int k) {
+
+        int n = nums.size();
+        vector<int>f(n+1, INT_MAX);
+        f[0] = 0;
+        for (int r = 1; r <= n; r++) {
+            unordered_map<int, int> freq;
+            int trim = 0;
+
+            for (int l = r; l >= 1; l--) {
+                int x = nums[l - 1];
+
+                freq[x]++;
+
+                if (freq[x] == 2)
+                    trim += 2;
+                else if (freq[x] > 2)
+                    trim++;
+
+                f[r] = min(f[r], f[l - 1] + k + trim);
+            }
+        }
+
+        return f[n];
+        
+    }
+};
