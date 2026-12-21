@@ -1,0 +1,61 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+class Solution {
+    string a, b;
+    int n, m;
+    vector<signed char> memo;               // 0 = unknown, 1 = true, 2 = false
+
+    bool dfs(int i, int j, int d) {
+        if (i == n && j == m) return d == 0;                    // both used up: nothing may be owed
+        signed char& r = memo[((size_t)i * (m + 1) + j) * 2001 + d + 1000];
+        if (r) return r == 1;
+        bool ok = false;
+        if (d == 0) {
+            if (i < n && isdigit(a[i])) {                       // a digit run in s1 must become wildcards
+                int num = 0;
+                for (int k = i; k < n && k < i + 3 && isdigit(a[k]) && !ok; k++) {
+                    num = num * 10 + a[k] - '0';                // try every prefix length 1..3 as one number
+                    ok = dfs(k + 1, j, num);                    // s1 now owes `num` characters to s2
+                }
+            } else if (j < m && isdigit(b[j])) {
+                int num = 0;
+                for (int k = j; k < m && k < j + 3 && isdigit(b[k]) && !ok; k++) {
+                    num = num * 10 + b[k] - '0';
+                    ok = dfs(i, k + 1, -num);                   // s2 now owes `num` characters to s1
+                }
+            } else if (i < n && j < m && a[i] == b[j]) {
+                ok = dfs(i + 1, j + 1, 0);                      // two letters must be equal
+            }
+        } else if (d > 0) {                                     // s1 owes d characters: only s2 moves
+            if (j < m) {
+                if (isdigit(b[j])) {
+                    int num = 0;
+                    for (int k = j; k < m && k < j + 3 && isdigit(b[k]) && !ok; k++) {
+                        num = num * 10 + b[k] - '0';
+                        ok = dfs(i, k + 1, d - num);            // s2's wildcards pay the debt down
+                    }
+                } else ok = dfs(i, j + 1, d - 1);               // an s2 letter pays one unit
+            }
+        } else {                                                // s2 owes -d characters: only s1 moves
+            if (i < n) {
+                if (isdigit(a[i])) {
+                    int num = 0;
+                    for (int k = i; k < n && k < i + 3 && isdigit(a[k]) && !ok; k++) {
+                        num = num * 10 + a[k] - '0';
+                        ok = dfs(k + 1, j, d + num);
+                    }
+                } else ok = dfs(i + 1, j, d + 1);
+            }
+        }
+        r = ok ? 1 : 2;
+        return ok;
+    }
+
+public:
+    bool possiblyEquals(string s1, string s2) {
+        a = s1; b = s2; n = a.size(); m = b.size();
+        memo.assign((size_t)(n + 1) * (m + 1) * 2001, 0);
+        return dfs(0, 0, 0);
+    }
+};
