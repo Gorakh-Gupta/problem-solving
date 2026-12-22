@@ -1,0 +1,17 @@
+class Solution {
+public:
+    int minDeletion(string s, int k) {
+        map<char, int> mp;
+        for (auto x : s)
+            mp[x]++;
+        int h = mp.size() - k;
+        vector<int> a;
+        for (auto x : mp)
+            a.push_back(x.second);
+        sort(a.begin(), a.end());
+        int ans = 0;
+        for (int i= 0; i < h; i++)
+            ans += a[i];
+        return ans;
+    }
+};
