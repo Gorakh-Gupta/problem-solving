@@ -1,0 +1,53 @@
+class Solution {
+public:
+    int fun(vector<int> nums) {
+        int n = nums.size();
+        if (n < 2)
+            return INT_MIN; // Not possible if size < 2
+
+        // Best subarray sum of length >= 1 ending at index 0
+        int prevMax = nums[0];
+       int ans = INT_MIN;
+
+        for (int i = 1; i < n; ++i) {
+            // Must combine nums[i] with a subarray ending at i-1 to ensure
+            // length >= 2
+           int currMaxLen2 = prevMax + nums[i];
+            ans = max(ans, currMaxLen2);
+
+            // Update standard Kadane's (length >= 1) for the next index i+1
+            prevMax = max(nums[i], prevMax + nums[i]);
+        }
+
+        return ans;
+    }
+    int maxScore(vector<vector<int>>& grid) {
+
+        int ans = INT_MIN;
+        int n = grid.size(), m = grid[0].size();
+        vector<int> v;
+
+        for (int i = 0; i < n; i++) {
+            v.clear();
+            for (int j = 0; j < m; j++) {
+                v.push_back(grid[i][j]);
+            }
+            ans = max(ans, fun(v));
+        }
+
+        for (int i = 0; i < m; i++) {
+            v.clear();
+            for (int j = 0; j < n; j++) {
+                v.push_back(grid[j][i]);
+            }
+            ans = max(ans, fun(v));
+        }
+
+        for (int i = 1; i < n - 1; i++) {
+            for (int j = 1; j < m - 1; j++)
+                ans = max(ans, grid[i][j]);
+        }
+
+        return ans;
+    }
+};
