@@ -1,0 +1,10 @@
+class Solution {
+public:
+    int minSensors(int n, int m, int k) {
+        if(k==0)return n*m;
+        int h = 2*k+1;
+        int x = m/h + (m%h >0?1:0);
+        int kk = n/h + (n%h >0?1:0);
+        return x*kk;
+    }
+};
